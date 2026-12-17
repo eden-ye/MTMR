@@ -12,14 +12,14 @@ on:
 
 jobs:
   test:
-    runs-on: macOS-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Run tests
         run: xcodebuild test -project MTMR.xcodeproj -scheme 'UnitTests' -quiet
 
   build:
-    runs-on: macOS-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build (universal binary)
