@@ -150,6 +150,29 @@ final class IconLibraryTests: XCTestCase {
         XCTAssertNil(image(of: path))
     }
 
+    func testFullSizeImageKeepsItsSize() throws {
+        // A 300x30 pt picture: the default path shrinks it into the 24x24 icon box; fullSize keeps it.
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 600, pixelsHigh: 60,
+                                                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        rep.size = NSSize(width: 300, height: 30)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:])).base64EncodedString()
+        let icon = try decode(#"{"type":"staticButton","title":"","image":{"base64":"\#(png)"}}"#)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(image(of: icon)).size.width, 24)
+        let full = try decode(#"{"type":"staticButton","title":"","image":{"base64":"\#(png)","fullSize":true}}"#)
+        XCTAssertEqual(try XCTUnwrap(image(of: full)).size, NSSize(width: 300, height: 30))
+    }
+
+    func testFullSizeImageNeverTallerThanTheTouchBar() throws {
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 120, pixelsHigh: 120,
+                                                 bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                 colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        rep.size = NSSize(width: 120, height: 60)
+        let png = try XCTUnwrap(rep.representation(using: .png, properties: [:])).base64EncodedString()
+        let full = try decode(#"{"type":"staticButton","title":"","image":{"base64":"\#(png)","fullSize":true}}"#)
+        XCTAssertEqual(try XCTUnwrap(image(of: full)).size, NSSize(width: 60, height: TouchBarMetrics.height))
+    }
+
     func testDefaultIconAndUserImageOverride() throws {
         let plain = try decode(#"{"type":"volumeUp"}"#)
         XCTAssertTrue(image(of: plain) === cache["volume-up"], "built-in default icon")

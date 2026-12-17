@@ -699,6 +699,10 @@ struct Source: Decodable, SourceProtocol {
     let systemName: String?
     /// Name of a bundled icon (see IconLibrary): `"image": {"icon": "bolt"}`.
     let icon: String?
+    /// `"image": {"filePath": "...", "fullSize": true}` keeps the picture at its own size
+    /// (at most the Touch Bar's height) instead of shrinking it into a 24×24 icon box. For
+    /// script buttons that draw a whole widget as an image, e.g. a progress bar.
+    let fullSize: Bool?
 
     private enum CodingKeys: String, CodingKey {
         case filePath
@@ -706,6 +710,7 @@ struct Source: Decodable, SourceProtocol {
         case inline
         case systemName
         case icon
+        case fullSize
     }
 
     var data: Data? {
@@ -725,6 +730,7 @@ struct Source: Decodable, SourceProtocol {
             image.isTemplate = true
             return image.withSymbolConfiguration(.init(pointSize: 15, weight: .regular)) ?? image
         }
+        if fullSize == true { return data?.fullSizeImage }
         return data?.image
     }
 
@@ -732,12 +738,14 @@ struct Source: Decodable, SourceProtocol {
         return filePath?.fileURL.appleScript ?? string?.appleScript
     }
 
-    private init(filePath: String?, base64: String?, inline: String?, systemName: String?, icon: String?) {
+    private init(filePath: String?, base64: String?, inline: String?, systemName: String?, icon: String?,
+                 fullSize: Bool? = nil) {
         self.filePath = filePath
         self.base64 = base64
         self.inline = inline
         self.systemName = systemName
         self.icon = icon
+        self.fullSize = fullSize
     }
 
     init(filePath: String) {
@@ -793,6 +801,16 @@ extension Data {
 
     var image: NSImage? {
         return NSImage(data: self)?.resize(maxSize: NSSize(width: 24, height: 24))
+    }
+
+    /// The picture at its own point size, scaled down only if it is taller than the Touch Bar.
+    var fullSizeImage: NSImage? {
+        guard let image = NSImage(data: self), image.size.height > 0 else { return nil }
+        let maxHeight = TouchBarMetrics.height
+        if image.size.height > maxHeight {
+            image.size = NSSize(width: image.size.width * maxHeight / image.size.height, height: maxHeight)
+        }
+        return image
     }
 }
 

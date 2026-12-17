@@ -60,6 +60,8 @@
 	<string>MTMR needs access to Administation for work</string>
 	<key>SUFeedURL</key>
 	<string>https://mtmr.app/appcast.xml</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
 	<key>SUPublicDSAKeyFile</key>
 	<string>dsa_pub.pem</string>
 	<key>SUPublicEDKey</key>
