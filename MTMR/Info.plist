@@ -18,6 +18,8 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>0.29.1</string>
+	<key>MTMRFullSizeImages</key>
+	<true/>
 	<key>CFBundleVersion</key>
 	<string>462</string>
 	<key>LSApplicationCategoryType</key>
