@@ -39,6 +39,13 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
     }
 
     private var iconButton: CustomButtonTouchBarItem?
+    private var iconWidthConstraint: NSLayoutConstraint?
+
+    /// Width of the icon button. A preset's "width" sets it (a full-size picture key, e.g. 56);
+    /// the default keeps the 32 pt icon of other icon buttons.
+    var iconWidth: CGFloat = 32 {
+        didSet { iconWidthConstraint?.constant = iconWidth }
+    }
 
     /// The open group, as one item laid out like the main bar (left, scrolling centre, right). One view spanning
     /// the whole bar is what lets a tap on the free space be noticed at all; separate items leave gaps that
@@ -74,7 +81,12 @@ final class GroupBarItem: NSPopoverTouchBarItem, NSTouchBarDelegate, NSGestureRe
         }
         button.isBordered = false
         button.image = iconImage ?? IconLibrary.image(named: "folder", fallback: NSImage(named: NSImage.touchBarFolderTemplateName))
-        button.setWidth(value: 32)
+        if let constraint = iconWidthConstraint {
+            constraint.constant = iconWidth
+        } else {
+            iconWidthConstraint = button.view.widthAnchor.constraint(equalToConstant: iconWidth)
+            iconWidthConstraint?.isActive = true
+        }
         button.view.setAccessibilityLabel(collapsedRepresentationLabel)
         collapsedRepresentation = button.view
     }

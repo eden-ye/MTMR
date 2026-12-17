@@ -570,6 +570,9 @@ class TouchBarController: NSObject, NSTouchBarDelegate {
             item.image = source.image
         }
         if case let .image(source)? = item.additionalParameters[.image], let group = barItem as? GroupBarItem {
+            if case let .width(value)? = item.additionalParameters[.width] {
+                group.iconWidth = value
+            }
             group.iconImage = source.image
         }
         if case let .title(value)? = item.additionalParameters[.title] {
